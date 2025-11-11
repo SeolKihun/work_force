@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>일(Work) 계산기</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif;
+            background: linear-gradient(to bottom right, #eff6ff, #e0e7ff);
+            min-height: 100vh;
+            padding: 32px 16px;
+        }
+
+        .container {
+            max-width: 1024px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 32px;
+        }
+
+        .title {
+            font-size: 36px;
+            font-weight: bold;
+            color: #312e81;
+            margin-bottom: 8px;
+        }
+
+        .subtitle {
+            font-size: 18px;
+            color: #374151;
+        }
+
+        .card {
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+            padding: 32px;
+            margin-bottom: 24px;
+        }
+
+        .formula {
+            font-size: 48px;
+            font-weight: bold;
+            color: #4f46e5;
+            text-align: center;
+            margin-bottom: 16px;
+        }
+
+        .formula-small {
+            font-size: 32px;
+            font-weight: bold;
+            color: #7c3aed;
+            text-align: center;
+            margin-bottom: 24px;
+        }
+
+        .result-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 24px;
+            max-width: 672px;
+            margin: 0 auto;
+        }
+
+        .result-grid-extended {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 16px;
+            max-width: 400px;
+            margin: 0 auto 24px;
+        }
+
+        .result-box {
+            padding: 16px;
+            border-radius: 12px;
+            text-align: center;
+        }
+
+        .result-box.work { background: #dbeafe; }
+        .result-box.force { background: #dcfce7; }
+        .result-box.distance { background: #f3e8ff; }
+        .result-box.mass { background: #fef3c7; }
+        .result-box.acceleration { background: #fce7f3; }
+
+        .result-value {
+            font-size: 32px;
+            font-weight: bold;
+            margin-bottom: 4px;
+        }
+
+        .result-value.work { color: #1e40af; }
+        .result-value.force { color: #166534; }
+        .result-value.distance { color: #6b21a8; }
+        .result-value.mass { color: #b45309; }
+        .result-value.acceleration { color: #be185d; }
+
+        .result-label {
+            font-size: 14px;
+            color: #6b7280;
+        }
+
+        .section-title {
+            font-size: 24px;
+            font-weight: bold;
+            color: #1f2937;
+            margin-bottom: 24px;
+            text-align: center;
+        }
+
+        .slider-container {
+            margin-bottom: 32px;
+        }
+
+        .slider-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+        }
+
+        .slider-label {
+            font-size: 18px;
+            font-weight: 600;
+        }
+
+        .slider-label.force { color: #15803d; }
+        .slider-label.distance { color: #7e22ce; }
+        .slider-label.mass { color: #b45309; }
+        .slider-label.acceleration { color: #be185d; }
+
+        .slider-value {
+            font-size: 18px;
+            font-weight: bold;
+        }
+
+        .slider-value.force { color: #16a34a; }
+        .slider-value.distance { color: #9333ea; }
+        .slider-value.mass { color: #d97706; }
+        .slider-value.acceleration { color: #db2777; }
+
+        input[type="range"] {
+            width: 100%;
+            height: 12px;
+            border-radius: 8px;
+            outline: none;
+            cursor: pointer;
+            -webkit-appearance: none;
+            appearance: none;
+        }
+
+        input[type="range"].force {
+            background: #bbf7d0;
+        }
+
+        input[type="range"].distance {
+            background: #e9d5ff;
+        }
+
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            cursor: pointer;
+        }
+
+        input[type="range"].force::-webkit-slider-thumb {
+            background: #16a34a;
+        }
+
+        input[type="range"].distance::-webkit-slider-thumb {
+            background: #9333ea;
+        }
+
+        input[type="range"]::-moz-range-thumb {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            cursor: pointer;
+            border: none;
+        }
+
+        input[type="range"].force::-moz-range-thumb {
+            background: #16a34a;
+        }
+
+        input[type="range"].distance::-moz-range-thumb {
+            background: #9333ea;
+        }
+
+        .slider-range {
+            display: flex;
+            justify-content: space-between;
+            font-size: 14px;
+            color: #6b7280;
+            margin-top: 4px;
+        }
+
+        .info-box {
+            margin-top: 24px;
+            padding: 16px;
+            background: #fef3c7;
+            border-radius: 8px;
+            border: 2px solid #fcd34d;
+        }
+
+        .info-header {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 8px;
+            font-weight: bold;
+            color: #78350f;
+        }
+
+        .info-text {
+            color: #374151;
+            line-height: 1.6;
+        }
+
+        .example-box {
+            margin-top: 32px;
+            padding: 24px;
+            background: linear-gradient(to right, #eef2ff, #dbeafe);
+            border-radius: 12px;
+            border: 2px solid #c7d2fe;
+        }
+
+        .example-title {
+            font-size: 20px;
+            font-weight: bold;
+            color: #312e81;
+            margin-bottom: 16px;
+        }
+
+        .example-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 8px;
+            margin-bottom: 12px;
+            color: #374151;
+        }
+
+        .arrow {
+            color: #4f46e5;
+            flex-shrink: 0;
+        }
+
+        .unit-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 16px;
+        }
+
+        .unit-box {
+            padding: 12px;
+            border-radius: 8px;
+        }
+
+        .unit-box.work { background: #dbeafe; }
+        .unit-box.force { background: #dcfce7; }
+        .unit-box.distance { background: #f3e8ff; }
+
+        .unit-title {
+            font-weight: bold;
+            margin-bottom: 4px;
+        }
+
+        .unit-title.work { color: #1d4ed8; }
+        .unit-title.force { color: #15803d; }
+        .unit-title.distance { color: #7e22ce; }
+
+        .unit-label {
+            font-size: 14px;
+            color: #6b7280;
+        }
+
+        .unit-detail {
+            font-size: 12px;
+            color: #9ca3af;
+            margin-top: 4px;
+        }
+
+        @media (max-width: 768px) {
+            .title {
+                font-size: 28px;
+            }
+            .formula {
+                font-size: 36px;
+            }
+            .result-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <h1 class="title">일(Work) 계산기</h1>
+            <p class="subtitle">힘과 이동거리의 관계</p>
+        </div>
+
+        <!-- Formula Card -->
+        <div class="card">
+            <div class="formula">W = F × S</div>
+            <div class="result-grid">
+                <div class="result-box work">
+                    <div class="result-value work" id="workValue">50.0</div>
+                    <div class="result-label">일 (J)</div>
+                </div>
+                <div class="result-box force">
+                    <div class="result-value force" id="forceDisplay">10</div>
+                    <div class="result-label">힘 (N)</div>
+                </div>
+                <div class="result-box distance">
+                    <div class="result-value distance" id="distanceDisplay">5</div>
+                    <div class="result-label">거리 (m)</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Visualization Card -->
+        <div class="card">
+            <h2 class="section-title">시각화</h2>
+            <svg id="visualization" width="100%" height="300" viewBox="0 0 600 300">
+                <!-- Ground line -->
+                <line x1="0" y1="250" x2="600" y2="250" stroke="#94a3b8" stroke-width="2" />
+                <line x1="0" y1="250" x2="600" y2="250" stroke="#94a3b8" stroke-width="8" stroke-dasharray="10,10" opacity="0.3" />
+                
+                <!-- Object at start -->
+                <rect id="boxStart" x="100" y="200" width="60" height="50" fill="#3b82f6" stroke="#1e40af" stroke-width="2" rx="4" />
+                
+                <!-- Object at end -->
+                <rect id="boxEnd" x="175" y="200" width="60" height="50" fill="#93c5fd" stroke="#3b82f6" stroke-width="2" stroke-dasharray="5,5" rx="4" opacity="0.5" />
+                
+                <!-- Force arrow marker -->
+                <defs>
+                    <marker id="arrowhead-force" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto">
+                        <polygon points="0 0, 10 3, 0 6" fill="#22c55e" />
+                    </marker>
+                    <marker id="arrowhead-distance" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto">
+                        <polygon points="0 0, 10 3, 0 6" fill="#a855f7" />
+                    </marker>
+                    <marker id="arrowhead-distance-rev" markerWidth="10" markerHeight="10" refX="1" refY="3" orient="auto">
+                        <polygon points="10 0, 0 3, 10 6" fill="#a855f7" />
+                    </marker>
+                </defs>
+                
+                <!-- Force arrow -->
+                <line id="forceArrow" x1="130" y1="225" x2="160" y2="225" stroke="#22c55e" stroke-width="4" marker-end="url(#arrowhead-force)" />
+                <text id="forceLabel" x="145" y="210" fill="#22c55e" font-size="16" font-weight="bold" text-anchor="middle">F = 10N</text>
+                
+                <!-- Distance arrow -->
+                <line id="distanceArrow" x1="130" y1="270" x2="205" y2="270" stroke="#a855f7" stroke-width="3" marker-end="url(#arrowhead-distance)" marker-start="url(#arrowhead-distance-rev)" />
+                <text id="distanceLabel" x="167.5" y="290" fill="#a855f7" font-size="16" font-weight="bold" text-anchor="middle">S = 5m</text>
+            </svg>
+
+            <div class="info-box">
+                <div class="info-header">
+                    ⚡ 일(Work)이란?
+                </div>
+                <p class="info-text">
+                    물체에 힘을 가해서 힘의 방향으로 물체를 이동시켰을 때, 힘이 한 일의 양입니다.
+                    <br><strong style="color: #4f46e5;">일 = 힘 × 이동거리</strong>
+                </p>
+            </div>
+        </div>
+
+        <!-- Controls Card -->
+        <div class="card">
+            <h2 class="section-title">값 조절하기</h2>
+            
+            <!-- Force slider -->
+            <div class="slider-container">
+                <div class="slider-header">
+                    <label class="slider-label force">힘 (Force)</label>
+                    <span class="slider-value force" id="forceValue">10 N</span>
+                </div>
+                <input type="range" class="force" id="forceSlider" min="1" max="30" value="10">
+                <div class="slider-range">
+                    <span>1 N</span>
+                    <span>30 N</span>
+                </div>
+            </div>
+
+            <!-- Distance slider -->
+            <div class="slider-container">
+                <div class="slider-header">
+                    <label class="slider-label distance">이동거리 (Distance)</label>
+                    <span class="slider-value distance" id="distanceValue">5 m</span>
+                </div>
+                <input type="range" class="distance" id="distanceSlider" min="1" max="20" value="5">
+                <div class="slider-range">
+                    <span>1 m</span>
+                    <span>20 m</span>
+                </div>
+            </div>
+
+            <!-- Examples -->
+            <div class="example-box">
+                <h3 class="example-title">실생활 예시</h3>
+                <div class="example-item">
+                    <span class="arrow">→</span>
+                    <p><strong>가벼운 물건 밀기:</strong> 5N의 힘으로 2m 이동 → W = 10J</p>
+                </div>
+                <div class="example-item">
+                    <span class="arrow">→</span>
+                    <p><strong>무거운 상자 밀기:</strong> 20N의 힘으로 3m 이동 → W = 60J</p>
+                </div>
+                <div class="example-item">
+                    <span class="arrow">→</span>
+                    <p><strong>힘은 크지만 이동 없음:</strong> 벽을 아무리 세게 밀어도 벽이 움직이지 않으면 W = 0J</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Units Card -->
+        <div class="card">
+            <h3 class="section-title" style="font-size: 18px; text-align: left; margin-bottom: 12px;">단위 참고</h3>
+            <div class="unit-grid">
+                <div class="unit-box work">
+                    <div class="unit-title work">일 (Work)</div>
+                    <div class="unit-label">단위: J (줄, Joule)</div>
+                    <div class="unit-detail">1 J = 1 N·m</div>
+                </div>
+                <div class="unit-box force">
+                    <div class="unit-title force">힘 (Force)</div>
+                    <div class="unit-label">단위: N (뉴턴, Newton)</div>
+                    <div class="unit-detail">1 N = 1 kg·m/s²</div>
+                </div>
+                <div class="unit-box distance">
+                    <div class="unit-title distance">거리 (Distance)</div>
+                    <div class="unit-label">단위: m (미터, Meter)</div>
+                    <div class="unit-detail">이동한 거리</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 초기값
+        let force = 10;
+        let distance = 5;
+
+        // DOM 요소
+        const forceSlider = document.getElementById('forceSlider');
+        const distanceSlider = document.getElementById('distanceSlider');
+        const forceValue = document.getElementById('forceValue');
+        const distanceValue = document.getElementById('distanceValue');
+        const workValue = document.getElementById('workValue');
+        const forceDisplay = document.getElementById('forceDisplay');
+        const distanceDisplay = document.getElementById('distanceDisplay');
+
+        // SVG 요소
+        const boxEnd = document.getElementById('boxEnd');
+        const forceArrow = document.getElementById('forceArrow');
+        const forceLabel = document.getElementById('forceLabel');
+        const distanceArrow = document.getElementById('distanceArrow');
+        const distanceLabel = document.getElementById('distanceLabel');
+
+        // 계산 및 업데이트 함수
+        function updateValues() {
+            const work = force * distance;
+            
+            // 텍스트 업데이트
+            forceValue.textContent = force + ' N';
+            distanceValue.textContent = distance + ' m';
+            workValue.textContent = work.toFixed(1);
+            forceDisplay.textContent = force;
+            distanceDisplay.textContent = distance;
+            
+            // SVG 업데이트
+            const boxX = 100;
+            const boxY = 200;
+            const arrowLength = distance * 15;
+            const forceArrowLength = force * 3;
+            
+            // 박스 위치
+            boxEnd.setAttribute('x', boxX + arrowLength);
+            
+            // 힘 화살표
+            forceArrow.setAttribute('x2', boxX + 30 + forceArrowLength);
+            forceLabel.setAttribute('x', boxX + 30 + forceArrowLength / 2);
+            forceLabel.textContent = 'F = ' + force + 'N';
+            
+            // 거리 화살표
+            distanceArrow.setAttribute('x2', boxX + arrowLength + 30);
+            distanceLabel.setAttribute('x', boxX + 30 + arrowLength / 2);
+            distanceLabel.textContent = 'S = ' + distance + 'm';
+        }
+
+        // 이벤트 리스너
+        forceSlider.addEventListener('input', function() {
+            force = parseInt(this.value);
+            updateValues();
+        });
+
+        distanceSlider.addEventListener('input', function() {
+            distance = parseInt(this.value);
+            updateValues();
+        });
+
+        // 초기 업데이트
+        updateValues();
+    </script>
+</body>
+</html>
